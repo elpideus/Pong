@@ -53,7 +53,8 @@ const W=1600,H=1200,BR=H/50,PW=W/20,PH=H/10,PSPEED=H/100,PMAXY=H*0.9,
       START_SPEED=W*3/1000,MAX_SPEED=20,TICK=10,ID_PREFIX='madpong-v1-',ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 const ICE={config:{iceServers:[
-  {urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},  // TURN relay goes here (needs own credentials)
+  {urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.relay.metered.ca:80'},
+  {urls:['turn:global.relay.metered.ca:80','turn:global.relay.metered.ca:80?transport=tcp','turn:global.relay.metered.ca:443','turns:global.relay.metered.ca:443?transport=tcp'],username:'c858f5cfaae55316568c0a29',credential:'63XwLLQrs1VPVBni'}
 ]}};
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
