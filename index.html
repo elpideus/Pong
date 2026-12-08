@@ -52,6 +52,10 @@
 const W=1600,H=1200,BR=H/50,PW=W/20,PH=H/10,PSPEED=H/100,PMAXY=H*0.9,
       START_SPEED=W*3/1000,MAX_SPEED=20,TICK=10,ID_PREFIX='madpong-v1-',ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
+const ICE={config:{iceServers:[
+  {urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:openrelay.metered.ca:80'},
+  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}
+]}};
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 
@@ -164,7 +168,7 @@ $('host').onclick=()=>{
   status('Creating room…');
   const tryCode=()=>{
     const code=randomCode();
-    const p=new Peer(ID_PREFIX+code);
+    const p=new Peer(ID_PREFIX+code,ICE);
     p.on('open',()=>{
       peer=p;$('big').textContent=code;show(true);status('Waiting for the other player…');
     });
@@ -190,11 +194,11 @@ $('join').onclick=()=>{
   const code=$('code').value.trim().toUpperCase();
   if(code.length!==5){status('Enter the 5-character room code.');return}
   status('Connecting…');
-  const p=new Peer();peer=p;
+  const p=new Peer(undefined,ICE);peer=p;
   p.on('error',err=>{reset();status(err.type==='peer-unavailable'?'No room with that code.':'Error: '+err.type)});
   p.on('open',()=>{
     const c=p.connect(ID_PREFIX+code);conn=c;
-    const to=setTimeout(()=>{if(!c.open){reset();status('Could not connect (network may block P2P).')}},15000);
+    const to=setTimeout(()=>{if(!c.open){reset();status('Could not connect (network may block P2P).')}},25000);
     c.on('open',()=>{
       clearTimeout(to);mode='guest';names=['Player 1',myName()];s=newState();
       startPlaying();hud('Joined · you are blue (right) · W/S or ↑/↓ · room '+code);
